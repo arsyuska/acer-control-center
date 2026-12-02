@@ -4,7 +4,7 @@
 
 A small, fast Windows app for Acer laptops: live hardware readings and everyday controls in one clean window.
 
-**[Download for Windows x64](https://acer-control-center-landing.vercel.app/)**
+**[Download for Windows x64](https://github.com/arsyuska/acer-control-center/releases/latest/download/AcerControlCenter.exe)** · [Website](https://acer-control-center-landing.vercel.app/)
 
 ![Overview](docs/screenshots/overview.png)
 
@@ -23,7 +23,7 @@ A small, fast Windows app for Acer laptops: live hardware readings and everyday 
 ## Requirements
 
 - Windows 10 22H2 or Windows 11, x64
-- [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)
+- Portable: one `.exe`, nothing to install (.NET is built in)
 - Temperatures and fan speed need the Acer NitroSense or PredatorSense service; GPU load needs NVIDIA graphics
 - Tested on the Acer Nitro 5 AN515-58 only
 

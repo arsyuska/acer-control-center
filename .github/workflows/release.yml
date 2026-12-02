@@ -1,0 +1,30 @@
+name: release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  portable:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Test and build the portable exe
+        shell: pwsh
+        run: ./build/publish.ps1
+
+      - name: Publish GitHub release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $hash = (Get-FileHash dist/AcerControlCenter.exe -Algorithm SHA256).Hash.ToLower()
+          gh release create $env:GITHUB_REF_NAME dist/AcerControlCenter.exe --title "Acer Control Center $($env:GITHUB_REF_NAME.TrimStart('v'))" --notes "Portable app for Windows x64. Download and run: no installation, no .NET required.`n`nSHA-256: $hash"
