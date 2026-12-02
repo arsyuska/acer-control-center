@@ -26,9 +26,14 @@
 
         <Border Background="{DynamicResource Rail}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,1,0">
             <DockPanel Margin="10,18,10,12" WindowChrome.IsHitTestVisibleInChrome="True">
-                <Border DockPanel.Dock="Top" Width="42" Height="42" CornerRadius="12" Background="{DynamicResource Accent}" Margin="0,0,0,26">
-                    <c:Icon Key="Icon.MonitorHeart" Size="24" Foreground="{DynamicResource OnAccent}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                </Border>
+                <!-- The same artwork as app.ico (taskbar), drawn as vectors so it stays sharp at any scale. -->
+                <Viewbox DockPanel.Dock="Top" Width="44" Height="44" Margin="0,0,0,26">
+                    <Canvas Width="64" Height="64">
+                        <Rectangle Canvas.Left="2" Canvas.Top="2" Width="60" Height="60" RadiusX="16" RadiusY="16" Fill="#2F6FE8"/>
+                        <Path Data="M13,34 h10 l5,-12 8,22 6,-14 h9" Stroke="White" StrokeThickness="5"
+                              StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                    </Canvas>
+                </Viewbox>
                 <StackPanel DockPanel.Dock="Bottom">
                     <Button Style="{StaticResource Quiet}" Command="{Binding ToggleLanguageCommand}"
                             Content="{Binding NextLanguage, Source={x:Static s:Localizer.Instance}}"

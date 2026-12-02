@@ -1,60 +1,50 @@
-# Acer Control Center 1.0
+<img src="src/AcerControlCenter.App/app.ico" width="64" alt="Acer Control Center logo">
 
-Легка програма для ноутбуків Acer: телеметрія в реальному часі та безпечне керування стандартними налаштуваннями Windows.
+# Acer Control Center
 
-## Можливості
+A small, fast Windows app for Acer laptops: live hardware readings and everyday controls in one clean window.
 
-| Сторінка | Що є |
+**[Download for Windows x64](https://acer-control-center-landing.vercel.app/)**
+
+![Overview](docs/screenshots/overview.png)
+
+| Control | Device |
 |---|---|
-| Огляд | Температури й навантаження CPU/GPU, оберти вентиляторів, батарея, пам’ять, графік за 3 хвилини |
-| Керування | Режим живлення Windows, частота екрана, яскравість |
-| Пристрій | Модель, процесор, графіка, BIOS і стан джерел даних |
+| ![Control](docs/screenshots/control.png) | ![Device](docs/screenshots/device.png) |
 
-Темна та світла теми, українська й англійська. У BIOS та EC нічого не записується. Керування вентиляторами, ліміт заряду й підсвітка в 1.0 не реалізовані.
+## Features
 
-## Запуск і збірка
+- CPU and GPU temperature and load, fan speed, battery, memory and a temperature chart
+- Windows power mode, display refresh rate and brightness
+- A new refresh rate reverts after 15 seconds unless you confirm it; brightness never goes below 10%
+- Dark and light themes, English and Ukrainian
+- Never writes to the BIOS or embedded controller
+
+## Requirements
+
+- Windows 10 22H2 or Windows 11, x64
+- [.NET 10 Desktop Runtime](https://dotnet.microsoft.com/download/dotnet/10.0)
+- Temperatures and fan speed need the Acer NitroSense or PredatorSense service; GPU load needs NVIDIA graphics
+- Tested on the Acer Nitro 5 AN515-58 only
+
+## Build
 
 ```powershell
 dotnet run --project .\src\AcerControlCenter.App -c Release
-dotnet test .\AcerControlCenter.slnx
-powershell -ExecutionPolicy Bypass -File .\build\publish.ps1   # dist\AcerControlCenter-<версія>-win-x64.zip
+dotnet test .\AcerControlCenter.slnx --filter "Category!=Hardware"
+powershell -ExecutionPolicy Bypass -File .\build\publish.ps1
 ```
 
-Тест із категорією `Hardware` працює з реальним ноутбуком і записує лише вже встановлені значення.
+## Architecture
 
-## Архітектура
+| Project | Role |
+|---|---|
+| `AcerControlCenter.Core` | Contracts, telemetry engine, in-memory caching |
+| `AcerControlCenter.Hardware` | Adapters for Windows, Acer and NVIDIA |
+| `AcerControlCenter.App` | WPF user interface (MVVM) |
 
-```
-src/
-  AcerControlCenter.Core      контракти, TelemetryEngine, кеш у пам’яті (без залежностей від Windows)
-  AcerControlCenter.Hardware  адаптери: Windows, Acer (NitroSense / PredatorSense), NVIDIA (NVML)
-  AcerControlCenter.App       WPF, MVVM, теми; App.xaml.cs — єдина точка збирання залежностей
-tests/AcerControlCenter.Tests
-```
+To support new hardware, implement `ITelemetrySource` or a control contract, register it in an `IHardwareAdapter` and add the adapter to `HardwareCatalog`.
 
-### Швидкодія
+---
 
-- Кожне джерело має власний кеш (`CacheDuration`), тайм-аут і експоненційну паузу після помилок.
-- NVIDIA опитується раз на 15 с через `nvml.dll`, без запуску процесів; на батареї — пауза.
-- Згорнуте вікно нічого не опитує.
-- Історія — кільцевий буфер фіксованого розміру, графік малюється без дерева елементів.
-- Бази даних немає; налаштування — маленький JSON у `%LocalAppData%\AcerControlCenter`.
-
-### Як розширювати
-
-**Новий датчик або модель.** Реалізуйте `ITelemetrySource`, зареєструйте його в новому `IHardwareAdapter` (`Supports` визначає, для яких пристроїв) і додайте адаптер у `HardwareCatalog.Detect()`.
-
-**Новий показник.** Додайте значення в `Metric`, поверніть його з джерела й покажіть у потрібній ViewModel.
-
-**Нове керування** (вентилятори, ліміт заряду). Опишіть контракт поруч з `IPowerModeController`, додайте метод `Use…` у `HardwareBuilder` і реалізацію в адаптері. Вмикайте лише для перевірених моделей і з безпечним поверненням до заводського стану.
-
-## Сумісність
-
-| Модель | Телеметрія | Керування |
-|---|---|---|
-| Acer Nitro 5 AN515-58 | перевірено | перевірено |
-| Інші Nitro / Predator / Aspire | не перевірено | не перевірено |
-
-Іконки: Google Material Symbols (Apache 2.0). Незалежний проєкт, не пов’язаний з Acer Inc.
-
-Попередній прототип збережено в `_prototype/`.
+Icons: Google Material Symbols (Apache 2.0). Independent project, not affiliated with or endorsed by Acer Inc.

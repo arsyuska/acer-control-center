@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using System.Windows.Input;
 using AcerControlCenter.App.Services;
 using AcerControlCenter.Core;
 
@@ -45,10 +46,15 @@ public sealed class ControlViewModel : ObservableObject
     private bool _loaded;
     private int _brightnessRequest;
     private DateTime _brightnessTouched;
+    private readonly RefreshRateTrial? _trial;
+    private bool _countingDown;
 
     public ControlViewModel(HardwareProfile hardware)
     {
         _hardware = hardware;
+        if (hardware.Display is not null) _trial = new RefreshRateTrial(hardware.Display);
+        KeepRateCommand = new RelayCommand(() => _ = ApplyAsync(() => _trial!.Keep()));
+        RevertRateCommand = new RelayCommand(() => _ = ApplyAsync(() => _trial!.Revert()));
         if (hardware.PowerMode is not null)
         {
             PowerModes =
@@ -66,6 +72,13 @@ public sealed class ControlViewModel : ObservableObject
     public bool HasRefreshRates { get => _hasRefreshRates; private set => Set(ref _hasRefreshRates, value); }
     public bool HasBrightness { get => _hasBrightness; private set => Set(ref _hasBrightness, value); }
     public bool Failed { get => _failed; private set => Set(ref _failed, value); }
+    public ICommand KeepRateCommand { get; }
+    public ICommand RevertRateCommand { get; }
+    public double MinimumBrightness => BrightnessLimits.Minimum;
+    public double MaximumBrightness => BrightnessLimits.Maximum;
+    public bool IsConfirming => _trial?.IsPending == true;
+    public string ConfirmQuestion => string.Format(Localizer.Instance["KeepRate"], _trial?.Candidate);
+    public string ConfirmCountdown => string.Format(Localizer.Instance["RevertIn"], _trial?.SecondsLeft);
     public bool IsEmpty => _loaded && !HasPowerModes && !HasRefreshRates && !HasBrightness;
 
     public double Brightness
@@ -93,7 +106,7 @@ public sealed class ControlViewModel : ObservableObject
         {
             RefreshRates.Clear();
             foreach (var rate in state.Rates)
-                RefreshRates.Add(new OptionViewModel(RateLabel(rate), null, () => _ = ApplyAsync(() => _hardware.Display!.TrySetRefreshRate(rate))));
+                RefreshRates.Add(new OptionViewModel(RateLabel(rate), null, () => _ = ChangeRateAsync(rate)));
         }
 
         for (var i = 0; i < RefreshRates.Count; i++) RefreshRates[i].Sync(state.Rates[i] == state.Rate);
@@ -110,6 +123,44 @@ public sealed class ControlViewModel : ObservableObject
     public void RefreshLabels()
     {
         foreach (var option in PowerModes) option.RefreshLabel();
+        RaiseConfirmation();
+    }
+
+    /// <summary>Called on exit: an unconfirmed rate never outlives the app.</summary>
+    public void CancelTrial() => _trial?.Revert();
+
+    private async Task ChangeRateAsync(int rate)
+    {
+        await ApplyAsync(() => _trial!.TryStart(rate));
+        await CountDownAsync();
+    }
+
+    // Runs on its own clock: it must fire even when the window is minimized or the screen is black.
+    private async Task CountDownAsync()
+    {
+        if (_countingDown) return;
+        _countingDown = true;
+        try
+        {
+            while (_trial!.IsPending)
+            {
+                RaiseConfirmation();
+                await Task.Delay(250);
+                if (_trial.IsPending && _trial.SecondsLeft == 0) await ApplyAsync(() => _trial.RevertIfExpired());
+            }
+        }
+        finally
+        {
+            _countingDown = false;
+            RaiseConfirmation();
+        }
+    }
+
+    private void RaiseConfirmation()
+    {
+        Raise(nameof(IsConfirming));
+        Raise(nameof(ConfirmQuestion));
+        Raise(nameof(ConfirmCountdown));
     }
 
     private static string RateLabel(int rate) => $"{rate} Hz";
@@ -121,6 +172,7 @@ public sealed class ControlViewModel : ObservableObject
     {
         Failed = !await Task.Run(change);
         await RefreshAsync();
+        RaiseConfirmation();
     }
 
     private async Task ApplyBrightnessAsync(int percent)

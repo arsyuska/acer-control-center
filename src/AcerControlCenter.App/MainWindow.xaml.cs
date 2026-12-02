@@ -40,6 +40,7 @@ public partial class MainWindow : Window
     protected override void OnClosed(EventArgs e)
     {
         _lifetime.Cancel();
+        _viewModel.Control.CancelTrial();
         Localizer.Instance.PropertyChanged -= OnLanguageChanged;
         base.OnClosed(e);
     }

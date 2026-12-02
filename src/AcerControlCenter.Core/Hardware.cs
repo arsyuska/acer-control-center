@@ -30,7 +30,15 @@ public interface IDisplayController
 {
     IReadOnlyList<int> GetRefreshRates();
     int? GetRefreshRate();
-    bool TrySetRefreshRate(int hertz);
+    /// <param name="persist">False keeps the change out of the registry, so a restart undoes it.</param>
+    bool TryApplyRefreshRate(int hertz, bool persist);
+}
+
+public static class BrightnessLimits
+{
+    /// <summary>Lower values leave some panels unreadable.</summary>
+    public const int Minimum = 10;
+    public const int Maximum = 100;
 }
 
 public interface IBrightnessController

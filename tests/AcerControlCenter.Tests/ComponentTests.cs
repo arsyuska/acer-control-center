@@ -89,9 +89,9 @@ public sealed class HardwareTests
         }
 
         if (hardware.Display?.GetRefreshRate() is { } rate && hardware.Display.GetRefreshRates().Contains(rate))
-            Assert.True(hardware.Display.TrySetRefreshRate(rate));
+            Assert.True(hardware.Display.TryApplyRefreshRate(rate, persist: false));
 
-        if (hardware.Brightness?.GetBrightness() is { } brightness)
+        if (hardware.Brightness?.GetBrightness() is { } brightness && brightness >= BrightnessLimits.Minimum)
             Assert.True(hardware.Brightness.TrySetBrightness(brightness));
 
         foreach (var source in snapshot.Sources) Console.WriteLine($"{source.Id}: {source.State}");

@@ -19,7 +19,7 @@ public sealed class WindowsDisplayController : IDisplayController
 
     public int? GetRefreshRate() => TryRead(CurrentSettings, out var mode) ? (int)mode.DisplayFrequency : null;
 
-    public bool TrySetRefreshRate(int hertz)
+    public bool TryApplyRefreshRate(int hertz, bool persist)
     {
         if (!_rates.Value.Contains(hertz) || !TryRead(CurrentSettings, out var mode)) return false;
 
@@ -27,7 +27,7 @@ public sealed class WindowsDisplayController : IDisplayController
         mode.Fields = ResolutionFields | FrequencyField;
         // Validate first: a mode the panel rejects is never applied.
         return ChangeDisplaySettingsEx(null, ref mode, 0, TestOnly, 0) == Success
-               && ChangeDisplaySettingsEx(null, ref mode, 0, UpdateRegistry, 0) == Success;
+               && ChangeDisplaySettingsEx(null, ref mode, 0, persist ? UpdateRegistry : 0, 0) == Success;
     }
 
     private static int[] EnumerateRates()

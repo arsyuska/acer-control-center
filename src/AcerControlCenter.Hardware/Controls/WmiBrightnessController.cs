@@ -22,7 +22,7 @@ public sealed class WmiBrightnessController : IBrightnessController
             foreach (var item in results)
             {
                 using var monitor = (ManagementObject)item;
-                monitor.InvokeMethod("WmiSetBrightness", [1u, (byte)Math.Clamp(percent, 0, 100)]);
+                monitor.InvokeMethod("WmiSetBrightness", [1u, (byte)Math.Clamp(percent, BrightnessLimits.Minimum, BrightnessLimits.Maximum)]);
                 done = true;
             }
 

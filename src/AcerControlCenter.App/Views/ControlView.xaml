@@ -23,6 +23,24 @@
 
     <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
         <StackPanel>
+            <Border Style="{StaticResource Card}" Margin="0,0,0,14" Padding="22,14"
+                    Visibility="{Binding IsConfirming, Converter={StaticResource Visible}}">
+                <DockPanel>
+                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                        <Button Style="{StaticResource Quiet}" Width="110" Command="{Binding RevertRateCommand}"
+                                Content="{Binding [Revert], Source={x:Static s:Localizer.Instance}}"
+                                AutomationProperties.Name="{Binding [Revert], Source={x:Static s:Localizer.Instance}}"/>
+                        <Button Style="{StaticResource Primary}" Margin="8,0,0,0" Command="{Binding KeepRateCommand}"
+                                Content="{Binding [Keep], Source={x:Static s:Localizer.Instance}}"
+                                AutomationProperties.Name="{Binding [Keep], Source={x:Static s:Localizer.Instance}}"/>
+                    </StackPanel>
+                    <StackPanel VerticalAlignment="Center">
+                        <TextBlock Text="{Binding ConfirmQuestion}" Foreground="{DynamicResource Text}" FontSize="14" FontWeight="SemiBold"/>
+                        <TextBlock Text="{Binding ConfirmCountdown}" Style="{StaticResource Label}" FontSize="12"/>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
             <Border Style="{StaticResource Card}" Margin="0,0,0,14" Visibility="{Binding HasPowerModes, Converter={StaticResource Visible}}">
                 <StackPanel>
                     <TextBlock Style="{StaticResource Label}" Text="{Binding [PowerMode], Source={x:Static s:Localizer.Instance}}" Margin="0,0,0,14"/>
@@ -53,7 +71,7 @@
                     </DockPanel>
                     <DockPanel>
                         <c:Icon Key="Icon.Brightness6" Size="20" Foreground="{DynamicResource Muted}" Margin="0,0,14,0" VerticalAlignment="Center"/>
-                        <Slider Style="{StaticResource Level}" Minimum="0" Maximum="100" Value="{Binding Brightness}"
+                        <Slider Style="{StaticResource Level}" Minimum="{Binding MinimumBrightness, Mode=OneTime}" Maximum="{Binding MaximumBrightness, Mode=OneTime}" Value="{Binding Brightness}"
                                 AutomationProperties.Name="{Binding [Brightness], Source={x:Static s:Localizer.Instance}}"/>
                     </DockPanel>
                 </StackPanel>
