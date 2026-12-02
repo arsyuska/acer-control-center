@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AcerControlCenter.App/AcerControlCenter.App.csproj" />
+    <Project Path="src/AcerControlCenter.Core/AcerControlCenter.Core.csproj" />
+    <Project Path="src/AcerControlCenter.Hardware/AcerControlCenter.Hardware.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AcerControlCenter.Tests/AcerControlCenter.Tests.csproj" />
+  </Folder>
+</Solution>

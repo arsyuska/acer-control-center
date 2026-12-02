@@ -1,0 +1,12 @@
+**/bin/
+**/obj/
+.dotnet-cli/
+.preview*/
+.vs/
+*.user
+*.suo
+dist/
+_prototype/
+# copied from a work session; the website has its own repository
+/acer-control-center-landing/
+/acer-promo-video/

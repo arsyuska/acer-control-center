@@ -1,0 +1,68 @@
+<UserControl x:Class="AcerControlCenter.App.Views.ControlView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:c="clr-namespace:AcerControlCenter.App.Controls"
+             xmlns:s="clr-namespace:AcerControlCenter.App.Services">
+    <UserControl.Resources>
+        <DataTemplate x:Key="Option">
+            <RadioButton Style="{StaticResource Segment}" GroupName="{Binding RelativeSource={RelativeSource AncestorType=ItemsControl}, Path=Tag}"
+                         IsChecked="{Binding IsSelected, Mode=TwoWay}"
+                         AutomationProperties.Name="{Binding Label}">
+                <StackPanel Orientation="Horizontal">
+                    <c:Icon x:Name="Glyph" Key="{Binding Icon}" Size="20" Margin="0,0,9,0"/>
+                    <TextBlock Text="{Binding Label}" VerticalAlignment="Center"/>
+                </StackPanel>
+            </RadioButton>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Icon}" Value="{x:Null}">
+                    <Setter TargetName="Glyph" Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+    </UserControl.Resources>
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+        <StackPanel>
+            <Border Style="{StaticResource Card}" Margin="0,0,0,14" Visibility="{Binding HasPowerModes, Converter={StaticResource Visible}}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Label}" Text="{Binding [PowerMode], Source={x:Static s:Localizer.Instance}}" Margin="0,0,0,14"/>
+                    <ItemsControl ItemsSource="{Binding PowerModes}" ItemTemplate="{StaticResource Option}" Tag="power" Margin="-4,0" Focusable="False">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,0,0,14" Visibility="{Binding HasRefreshRates, Converter={StaticResource Visible}}">
+                <StackPanel>
+                    <TextBlock Style="{StaticResource Label}" Text="{Binding [RefreshRate], Source={x:Static s:Localizer.Instance}}" Margin="0,0,0,14"/>
+                    <ItemsControl ItemsSource="{Binding RefreshRates}" ItemTemplate="{StaticResource Option}" Tag="rate" Margin="-4,0" Focusable="False">
+                        <ItemsControl.ItemsPanel>
+                            <ItemsPanelTemplate><UniformGrid Rows="1"/></ItemsPanelTemplate>
+                        </ItemsControl.ItemsPanel>
+                    </ItemsControl>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}" Margin="0,0,0,14" Visibility="{Binding HasBrightness, Converter={StaticResource Visible}}">
+                <StackPanel>
+                    <DockPanel LastChildFill="False" Margin="0,0,0,10">
+                        <TextBlock Style="{StaticResource Label}" Text="{Binding [Brightness], Source={x:Static s:Localizer.Instance}}"/>
+                        <TextBlock DockPanel.Dock="Right" Text="{Binding Brightness, StringFormat={}{0:0}%}" Foreground="{DynamicResource Text}" FontSize="13"/>
+                    </DockPanel>
+                    <DockPanel>
+                        <c:Icon Key="Icon.Brightness6" Size="20" Foreground="{DynamicResource Muted}" Margin="0,0,14,0" VerticalAlignment="Center"/>
+                        <Slider Style="{StaticResource Level}" Minimum="0" Maximum="100" Value="{Binding Brightness}"
+                                AutomationProperties.Name="{Binding [Brightness], Source={x:Static s:Localizer.Instance}}"/>
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <TextBlock Style="{StaticResource Label}" Text="{Binding [ApplyFailed], Source={x:Static s:Localizer.Instance}}"
+                       Visibility="{Binding Failed, Converter={StaticResource Visible}}"/>
+            <TextBlock Style="{StaticResource Label}" Text="{Binding [NoControls], Source={x:Static s:Localizer.Instance}}"
+                       Visibility="{Binding IsEmpty, Converter={StaticResource Visible}}"/>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
